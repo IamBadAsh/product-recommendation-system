@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <!-- USER INFO CARD -->
+    <div class="glass-card user-card">
+
+        <div class="avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <div class="user-info">
+            <h2>Name:{{ request.user.username }}</h2>
+            <p>Email:{{ request.user.email }}</p>
+            <p>User Id:{{ request.user.id }}</p>
+        </div>
+
+    </div>
+
+    <!-- MENU GRID -->
+    <div class="menu-grid">
+
+        <!-- 1 -->
+<!-- 1 -->
+<a href="/connect/" style="text-decoration:none;">
+    <div class="menu-card">
+
+        <div class="icon">🗄️</div>
+
+        <h3>Database Connections</h3>
+
+        <p>Manage & secure your PostgreSQL / SQL connections</p>
+
+    </div>
+</a>
+        <!-- 2 -->
+<a href="/training/" style="text-decoration:none;">
+            <div class="menu-card">
+
+            <div class="icon">🤖</div>
+
+            <h3>Model Training</h3>
+
+            <p>Train ML models on your connected datasets</p>
+
+        </div>
+</a>
+
+
+        <!-- 3 -->
+        <a href="http://127.0.0.1:8001/docs#/" style="text-decoration:none;">
+
+             <div class="menu-card">
+
+            <div class="icon">📄</div>
+
+            <h3>Product Recommendation API</h3>
+
+            <p>Access API documentation for recommendation engine</p>
+
+        </div>
+
+        </a>
+
+
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+/* WRAPPER */
+.dashboard-wrapper{
+    width:100%;
+    min-height:calc(100vh - 140px);
+    padding:30px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:30px;
+}
+
+/* USER CARD */
+.user-card{
+    display:flex;
+    align-items:center;
+    gap:20px;
+
+    padding:25px 30px;
+    width:100%;
+    max-width:800px;
+}
+
+/* AVATAR */
+.avatar{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:linear-gradient(135deg,#6366f1,#38bdf8);
+
+    color:white;
+    font-size:22px;
+    font-weight:700;
+}
+
+/* USER INFO */
+.user-info h2{
+    margin:0;
+    font-size:22px;
+    color:#0f172a;
+}
+
+.user-info p{
+    margin:4px 0 0;
+    color:#64748b;
+}
+
+/* MENU GRID */
+.menu-grid{
+    width:100%;
+    max-width:1000px;
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+/* MENU CARD */
+.menu-card{
+    background:white;
+    border:1px solid rgba(15,23,42,0.08);
+    border-radius:18px;
+    padding:25px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.menu-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* ICON */
+.icon{
+    font-size:28px;
+    margin-bottom:12px;
+}
+
+/* TITLE */
+.menu-card h3{
+    margin:0 0 8px;
+    font-size:16px;
+    color:#0f172a;
+}
+
+/* DESCRIPTION */
+.menu-card p{
+    margin:0;
+    font-size:13px;
+    color:#64748b;
+    line-height:1.5;
+}
+
+</style>
+
+{% endblock %}

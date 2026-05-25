@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DataWorkd{% endblock %}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Inter', sans-serif;
+            min-height:100vh;
+
+            /* LIGHT MODERN BACKGROUND */
+            background:linear-gradient(180deg,#f8fafc,#eef2ff);
+
+            color:#0f172a;
+
+            overflow-x:hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar{
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:60px;
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+
+            padding:0 30px;
+
+            background:rgba(255,255,255,0.6);
+            backdrop-filter:blur(12px);
+
+            border-bottom:1px solid rgba(15,23,42,0.08);
+
+            z-index:1000;
+        }
+
+        .nav-left{
+            font-size:18px;
+            font-weight:600;
+            letter-spacing:0.5px;
+            color:#0f172a;
+        }
+
+        .nav-right a{
+            margin-left:20px;
+            text-decoration:none;
+            color:#475569;
+            font-size:14px;
+            transition:0.3s;
+        }
+
+        .nav-right a:hover{
+            color:#0f172a;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer{
+            width:100%;
+            padding:20px;
+            text-align:center;
+
+            background:rgba(255,255,255,0.7);
+
+            border-top:1px solid rgba(15,23,42,0.08);
+
+            color:#64748b;
+            font-size:13px;
+
+            margin-top:auto;
+        }
+
+        .footer-links a{
+            margin:0 10px;
+            color:#64748b;
+            text-decoration:none;
+        }
+
+        .footer-links a:hover{
+            color:#0f172a;
+        }
+
+        /* ===== BACKGROUND LIGHT BLUR ===== */
+        .bg-blur-1,
+        .bg-blur-2{
+            position:fixed;
+            border-radius:50%;
+            filter:blur(120px);
+            opacity:0.25;
+            z-index:-1;
+        }
+
+        .bg-blur-1{
+            width:400px;
+            height:400px;
+            background:#a78bfa;
+            top:-120px;
+            left:-120px;
+        }
+
+        .bg-blur-2{
+            width:350px;
+            height:350px;
+            background:#38bdf8;
+            bottom:-120px;
+            right:-120px;
+        }
+
+        /* ===== LAYOUT ===== */
+        .page-wrapper{
+            padding-top:70px;
+            min-height:calc(100vh - 80px);
+            display:flex;
+            flex-direction:column;
+        }
+
+        /* ===== GLASS CARD (LIGHT) ===== */
+        .glass-card{
+            background:rgba(255,255,255,0.75);
+
+            border:1px solid rgba(15,23,42,0.08);
+
+            backdrop-filter:blur(14px);
+
+            border-radius:28px;
+
+            box-shadow:0 10px 30px rgba(15,23,42,0.08);
+        }
+
+        /* ===== INPUT (LIGHT) ===== */
+        input{
+            width:100%;
+            padding:15px 18px;
+
+            border-radius:14px;
+
+            border:1px solid rgba(15,23,42,0.12);
+
+            background:rgba(255,255,255,0.8);
+
+            color:#0f172a;
+
+            outline:none;
+        }
+
+        input::placeholder{
+            color:#94a3b8;
+        }
+
+        input:focus{
+            border-color:#6366f1;
+            box-shadow:0 0 0 4px rgba(99,102,241,0.15);
+        }
+
+        /* ===== BUTTON ===== */
+        .primary-btn{
+            width:100%;
+            padding:15px;
+
+            border-radius:14px;
+            border:none;
+            cursor:pointer;
+
+            background:linear-gradient(135deg,#6366f1,#38bdf8);
+
+            color:white;
+            font-weight:600;
+
+            transition:0.3s;
+        }
+
+        .primary-btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 10px 25px rgba(99,102,241,0.25);
+        }
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    {% include 'partials/navbar.html' %}
+
+    <div class="bg-blur-1"></div>
+    <div class="bg-blur-2"></div>
+
+    <div class="page-wrapper">
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+    {% include 'partials/footer.html' %}
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

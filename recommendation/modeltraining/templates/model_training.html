@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .workspace-card {
+        padding: 28px;
+        max-width: 1200px;
+        margin: 30px auto;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    .workspace-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .workspace-title {
+        margin: 0;
+        font-size: 28px;
+        color: #1f2937;
+        font-weight: 700;
+    }
+
+    .top-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .train-btn {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s ease;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .train-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .train-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .source-section {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 25px;
+    }
+
+    .source-label {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    #sourceSelect {
+        padding: 12px;
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        font-size: 15px;
+        background: white;
+        outline: none;
+    }
+
+    .table-wrapper {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        margin-top: 20px;
+    }
+
+    .table-scroll {
+        max-height: 520px;
+        overflow: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    th {
+        background: #1f2937;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 12px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #374151;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+        background: #f9fafb;
+    }
+
+    .column-selector {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .columns-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .col-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .col-item:hover {
+        border-color: #2563eb;
+    }
+
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        color: #6b7280;
+    }
+
+    .loader {
+        padding: 30px;
+        text-align: center;
+        color: #2563eb;
+    }
+
+</style>
+
+<div class="workspace-card">
+
+    <div class="workspace-header">
+
+        <h2 class="workspace-title">
+            Model Training Workspace
+        </h2>
+
+        <button class="train-btn" onclick="trainModel()">
+            🚀 Train Model
+        </button>
+
+    </div>
+
+    <!-- DATA SOURCE -->
+    <div class="source-section">
+
+        <label class="source-label">Select Data Source</label>
+
+        <select id="sourceSelect" onchange="loadData()">
+            <option value="">-- Select Source --</option>
+        </select>
+
+    </div>
+
+    <!-- DATASET PREVIEW -->
+    <div id="dataset">
+        <div class="empty-state">
+            Select a data source to preview dataset.
+        </div>
+    </div>
+
+    <!-- COLUMN SELECTOR -->
+    <div id="columnSelector"></div>
+
+</div>
+
+<script>
+
+let globalColumns = [];
+
+async function loadSources() {
+
+    let res = await fetch("/sources/");
+    let data = await res.json();
+
+    let select = document.getElementById("sourceSelect");
+
+    data.sources.forEach(s => {
+        let opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.label;
+        select.appendChild(opt);
+    });
+}
+
+async function loadData() {
+
+    let id = document.getElementById("sourceSelect").value;
+    if (!id) return;
+
+    document.getElementById("dataset").innerHTML = `<div class="loader">Loading dataset...</div>`;
+    document.getElementById("columnSelector").innerHTML = "";
+
+    let form = new FormData();
+    form.append("connection_id", id);
+
+    let res = await fetch("/load-source-data/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: form
+    });
+
+    let data = await res.json();
+
+    globalColumns = data.columns;
+
+    let previewRows = data.rows.slice(0, 10);
+
+    // TABLE
+    let html = `
+        <div class="table-wrapper">
+            <div class="table-scroll">
+                <table>
+                    <thead><tr>
+    `;
+
+    data.columns.forEach(c => {
+        html += `<th>${c}</th>`;
+    });
+
+    html += `</tr></thead><tbody>`;
+
+    previewRows.forEach(r => {
+        html += `<tr>`;
+        r.forEach(cell => {
+            html += `<td>${cell ?? ''}</td>`;
+        });
+        html += `</tr>`;
+    });
+
+    html += `</tbody></table></div></div>`;
+
+    document.getElementById("dataset").innerHTML = html;
+
+    // COLUMN SELECTOR
+    renderColumnSelector();
+}
+
+function renderColumnSelector() {
+
+    let html = `
+        <div class="column-selector">
+            <h3>Select Features for Training</h3>
+
+            <div class="columns-grid">
+    `;
+
+    globalColumns.forEach(col => {
+        html += `
+            <label class="col-item">
+                <input type="checkbox" value="${col}" class="feature-col">
+                <span>${col}</span>
+            </label>
+        `;
+    });
+
+    html += `
+            </div>
+        </div>
+    `;
+
+    document.getElementById("columnSelector").innerHTML = html;
+}
+
+async function trainModel() {
+
+    let sourceId = document.getElementById("sourceSelect").value;
+
+    if (!sourceId) {
+        alert("Select a data source first");
+        return;
+    }
+
+    let selected = [];
+
+    document.querySelectorAll(".feature-col:checked").forEach(el => {
+        selected.push(el.value);
+    });
+
+    let btn = document.querySelector(".train-btn");
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Training...";
+
+    let form = new FormData();
+    form.append("connection_id", sourceId);
+
+    let res = await fetch("/start-training/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: JSON.stringify({
+            features: selected
+        })
+    });
+
+    let data = await res.json();
+
+    btn.disabled = false;
+    btn.innerHTML = "🚀 Train Model";
+
+    if (data.error) {
+        alert(data.error);
+        return;
+    }
+
+    alert(data.message || "Training completed");
+}
+
+function getCookie(name){
+    return document.cookie
+        .split("; ")
+        .find(row => row.startsWith(name + "="))
+        ?.split("=")[1];
+}
+
+loadSources();
+
+</script>
+
+{% endblock %}

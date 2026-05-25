@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Authentication
+{% endblock %}
+
+{% block content %}
+
+<!-- CENTER WRAPPER -->
+<div class="auth-wrapper">
+
+    <div class="glass-card auth-container">
+
+        <!-- LOGO -->
+        <div class="logo">
+            DW
+        </div>
+
+        <h1 class="title">
+            Welcome back
+        </h1>
+
+        <p class="subtitle">
+            Access your intelligent workspace
+        </p>
+
+        <!-- TABS -->
+        <div class="tabs">
+
+            <button class="tab-btn active" id="loginTab">
+                Login
+            </button>
+
+            <button class="tab-btn" id="signupTab">
+                Sign Up
+            </button>
+
+        </div>
+
+        <!-- MESSAGES -->
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <!-- LOGIN -->
+        <div class="form-box active" id="loginForm">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="input-group">
+                    <input type="text" name="login_username" placeholder="Username" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="login_password" placeholder="Password" required>
+                </div>
+
+                <button type="submit" name="login" class="primary-btn">
+                    Continue
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- SIGNUP -->
+        <div class="form-box" id="signupForm">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="input-group">
+                    <input type="text" name="username" placeholder="Username" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" name="email" placeholder="Email" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="password" placeholder="Password" required>
+                </div>
+
+                <button type="submit" name="signup" class="primary-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+/* CENTER WRAPPER (LIGHT COMPATIBLE) */
+.auth-wrapper{
+    width:100%;
+    min-height:calc(100vh - 140px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+/* CARD */
+.auth-container{
+    width:420px;
+    padding:40px;
+}
+
+/* LOGO (LIGHT STYLE) */
+.logo{
+    width:56px;
+    height:56px;
+    margin:0 auto 20px;
+
+    border-radius:16px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:linear-gradient(135deg,#6366f1,#38bdf8);
+
+    color:white;
+    font-weight:700;
+    font-size:18px;
+}
+
+/* TEXT */
+.title{
+    text-align:center;
+    font-size:28px;
+    margin-bottom:8px;
+    color:#0f172a;
+}
+
+.subtitle{
+    text-align:center;
+    color:#64748b;
+    margin-bottom:25px;
+}
+
+/* TABS */
+.tabs{
+    display:flex;
+    background:rgba(15,23,42,0.05);
+    padding:6px;
+    border-radius:14px;
+    margin-bottom:25px;
+}
+
+.tab-btn{
+    flex:1;
+    padding:12px;
+    border-radius:10px;
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    color:#64748b;
+}
+
+.tab-btn.active{
+    background:white;
+    color:#0f172a;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* FORMS */
+.form-box{
+    display:none;
+}
+
+.form-box.active{
+    display:block;
+}
+
+.input-group{
+    margin-bottom:16px;
+}
+
+/* MESSAGE */
+.message{
+    margin-bottom:16px;
+    padding:12px;
+    border-radius:12px;
+    background:rgba(239,68,68,0.08);
+    border:1px solid rgba(239,68,68,0.15);
+    color:#b91c1c;
+}
+
+/* FIX INPUT OVERRIDE FOR LIGHT THEME */
+input{
+    color:#0f172a;
+}
+
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+const loginTab = document.getElementById('loginTab');
+const signupTab = document.getElementById('signupTab');
+
+const loginForm = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+
+loginTab.onclick = () => {
+    loginTab.classList.add('active');
+    signupTab.classList.remove('active');
+
+    loginForm.classList.add('active');
+    signupForm.classList.remove('active');
+};
+
+signupTab.onclick = () => {
+    signupTab.classList.add('active');
+    loginTab.classList.remove('active');
+
+    signupForm.classList.add('active');
+    loginForm.classList.remove('active');
+};
+
+</script>
+
+{% endblock %}
