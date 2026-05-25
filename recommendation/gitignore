@@ -2,28 +2,16 @@
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-
-# Virtual Environment
-venv/
-env/
-
-# Environment Variables
-.env
 
 # Django
 db.sqlite3
-media/
-staticfiles/
+*.sqlite3
 
-# VS Code
-.vscode/
+# Environment
+.env
 
-# Mac/Linux
+# PyCharm
+.idea/
+
+# OS
 .DS_Store
-
-# Logs
-*.log
-
-# Docker
-*.pid
